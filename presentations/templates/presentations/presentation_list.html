@@ -3,63 +3,59 @@
 {% block title %}выступления – учёт выступлений{% endblock %}
 
 {% block content %}
-<h2>список выступлений</h2>
-<p class="text-muted">всего выступлений: {{ page_obj.paginator.count }}</p>
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h2>список выступлений</h2>
+        <p class="text-muted mb-0">всего выступлений: {{ page_obj.paginator.count }}</p>
+    </div>
+    <a href="{% url 'presentations:create' %}" class="btn btn-primary">добавить выступление</a>
+</div>
 
-<form method="get" class="card shadow-sm p-3 mb-4">
+{% if error %}
+<div class="alert alert-danger mt-3">{{ error }}</div>
+{% endif %}
+
+<form method="get" class="card shadow-sm p-3 mb-4 mt-3">
     <div class="row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small text-muted">поиск</label>
-            <input type="text" name="q" class="form-control form-control-sm" placeholder="тема или студент" value="{{ q }}">
+            <label for="{{ form.q.id_for_label }}" class="form-label small text-muted">{{ form.q.label }}</label>
+            {{ form.q }}
+            {% for err in form.q.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted">мероприятие</label>
-            <select name="event" class="form-select form-select-sm">
-                <option value="">все мероприятия</option>
-                {% for ev in events %}
-                <option value="{{ ev.pk }}" {% if selected_event == ev.pk|stringformat:"s" %}selected{% endif %}>
-                    {{ ev.name }}
-                </option>
-                {% endfor %}
-            </select>
+            <label for="{{ form.event.id_for_label }}" class="form-label small text-muted">{{ form.event.label }}</label>
+            {{ form.event }}
+            {% for err in form.event.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted">студент</label>
-            <select name="student" class="form-select form-select-sm">
-                <option value="">все студенты</option>
-                {% for st in students %}
-                <option value="{{ st.pk }}" {% if selected_student == st.pk|stringformat:"s" %}selected{% endif %}>
-                    {{ st.name }}
-                </option>
-                {% endfor %}
-            </select>
+            <label for="{{ form.student.id_for_label }}" class="form-label small text-muted">{{ form.student.label }}</label>
+            {{ form.student }}
+            {% for err in form.student.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted">статус</label>
-            <select name="status" class="form-select form-select-sm">
-                <option value="">все статусы</option>
-                {% for st_val, st_label in statuses %}
-                <option value="{{ st_val }}" {% if selected_status == st_val %}selected{% endif %}>
-                    {{ st_label }}
-                </option>
-                {% endfor %}
-            </select>
+            <label for="{{ form.status.id_for_label }}" class="form-label small text-muted">{{ form.status.label }}</label>
+            {{ form.status }}
+            {% for err in form.status.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-muted">сортировка</label>
-            <select name="sort" class="form-select form-select-sm">
-                <option value="id" {% if selected_sort == "id" %}selected{% endif %}>по номеру</option>
-                <option value="title" {% if selected_sort == "title" %}selected{% endif %}>по названию темы</option>
-                <option value="duration" {% if selected_sort == "duration" %}selected{% endif %}>по времени (возрастание)</option>
-                <option value="-duration" {% if selected_sort == "-duration" %}selected{% endif %}>по времени (убывание)</option>
-                <option value="student" {% if selected_sort == "student" %}selected{% endif %}>по студенту</option>
-                <option value="event" {% if selected_sort == "event" %}selected{% endif %}>по мероприятию</option>
-            </select>
+            <label for="{{ form.sort.id_for_label }}" class="form-label small text-muted">{{ form.sort.label }}</label>
+            {{ form.sort }}
+            {% for err in form.sort.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
         </div>
         <div class="col-md-6 pt-2">
             <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="regulation" value="1" id="regCheck" {% if regulation_only == "1" %}checked{% endif %}>
-                <label class="form-check-label small" for="regCheck">только выступления в регламенте</label>
+                {{ form.regulation }}
+                <label class="form-check-label small" for="{{ form.regulation.id_for_label }}">{{ form.regulation.label }}</label>
             </div>
         </div>
         <div class="col-md-6 text-end pt-2">
@@ -71,21 +67,28 @@
 
 <ul class="list-group shadow-sm mt-3">
     {% for p in presentations %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
+    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
             <a href="{% url 'presentations:detail' p.id %}" class="fw-bold text-decoration-none">
                 {{ p.student.name }} ({{ p.student.group }})
             </a>
             <div class="text-muted small">тема: «{{ p.title|default:"без темы" }}» | мероприятие: {{ p.event.name }}</div>
         </div>
-        <div>
-            <span class="badge {% if p.status == 'active' %}bg-success{% elif p.status == 'completed' %}bg-secondary{% else %}bg-danger{% endif %} me-1">
+        <div class="d-flex align-items-center flex-wrap gap-1">
+            <span class="badge {% if p.status == 'active' %}bg-success{% elif p.status == 'completed' %}bg-secondary{% else %}bg-danger{% endif %}">
                 {{ p.get_status_display }}
             </span>
             {% include "presentations/includes/duration_status.html" with presentation=p %}
             <span class="badge {% if 'место' in p.result %}bg-primary{% else %}bg-secondary{% endif %}">
                 {{ p.result }} ({{ p.total_score }} б)
             </span>
+            {% if p.status == 'active' %}
+            <a href="{% url 'presentations:update' p.id %}" class="btn btn-sm btn-outline-warning ms-2">редактировать</a>
+            <form method="post" action="{% url 'presentations:cancel' p.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">отменить</button>
+            </form>
+            {% endif %}
         </div>
     </li>
     {% empty %}

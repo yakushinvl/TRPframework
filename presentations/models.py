@@ -74,5 +74,9 @@ class Presentation(models.Model):
             return "в регламенте"
         return "превышен"
 
+    def cancel(self):
+        self.status = self.Status.CANCELLED
+        self.save()
+
     def __str__(self):
         return f"{self.student.name} — «{self.title}»"

@@ -23,6 +23,12 @@ class Event(models.Model):
         db_persist=True,
         verbose_name="длительное мероприятие",
     )
+    image = models.ImageField(
+        upload_to="events/",
+        blank=True,
+        null=True,
+        verbose_name="изображение",
+    )
 
     class Meta:
         ordering = ["name"]

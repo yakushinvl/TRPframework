@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if presentation %}редактирование выступления{% else %}создание выступления{% endif %} – учёт выступлений
+{% endblock %}
+
+{% block content %}
+<h2>{% if presentation %}редактирование выступления{% else %}создание выступления{% endif %}</h2>
+
+<div class="card shadow-sm mt-3 custom-card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+
+            {% for err in form.non_field_errors %}
+            <div class="alert alert-danger">{{ err }}</div>
+            {% endfor %}
+
+            {% for field in form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+                {% for err in field.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary">
+                {% if presentation %}сохранить изменения{% else %}создать выступление{% endif %}
+            </button>
+            <a href="{% url 'presentations:list' %}" class="btn btn-outline-secondary ms-2">отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

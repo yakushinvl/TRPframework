@@ -13,10 +13,18 @@
 <div class="card shadow-sm mt-3 custom-card">
     <div class="card-body">
         <h4 class="card-title">{{ event.name }}</h4>
+        {% if event.image %}
+        <div class="my-3">
+            <img src="{{ event.image.url }}" alt="{{ event.name }}" class="img-fluid rounded" style="max-height: 300px;">
+        </div>
+        {% else %}
+        <p class="text-muted small">изображение не загружено</p>
+        {% endif %}
         <p class="card-text"><strong>id:</strong> {{ event.id }}</p>
         <p class="card-text"><strong>url (slug):</strong> {{ event.slug }}</p>
         <p class="card-text"><strong>лимит выступления:</strong> {{ event.max_duration }} мин</p>
         <p class="card-text"><strong>длительное мероприятие:</strong> {% if event.is_long %}<span class="badge bg-info text-dark">да (≥15 мин)</span>{% else %}<span class="badge bg-secondary">нет (<15 мин)</span>{% endif %}</p>
+        <a href="{% url 'events:update' event.id %}" class="btn btn-outline-warning me-2">редактировать</a>
         <a href="{% url 'events:list' %}" class="btn btn-outline-secondary">← к списку мероприятий</a>
     </div>
 </div>

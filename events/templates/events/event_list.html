@@ -3,8 +3,13 @@
 {% block title %}мероприятия – учёт выступлений{% endblock %}
 
 {% block content %}
-<h2>список мероприятий</h2>
-<p class="text-muted">всего мероприятий: {{ events|length }}</p>
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h2>список мероприятий</h2>
+        <p class="text-muted mb-0">всего мероприятий: {{ events|length }}</p>
+    </div>
+    <a href="{% url 'events:create' %}" class="btn btn-primary">добавить мероприятие</a>
+</div>
 
 <ul class="list-group shadow-sm mt-3">
     {% for ev in events %}
@@ -17,7 +22,10 @@
             <span class="badge bg-info text-dark ms-2">длительное</span>
             {% endif %}
         </div>
-        <span class="badge bg-primary rounded-pill">регламент: {{ ev.max_duration }} мин</span>
+        <div>
+            <span class="badge bg-primary rounded-pill">регламент: {{ ev.max_duration }} мин</span>
+            <a href="{% url 'events:update' ev.id %}" class="btn btn-sm btn-outline-warning ms-2">редактировать</a>
+        </div>
     </li>
     {% empty %}
     <li class="list-group-item">мероприятия не найдены</li>
