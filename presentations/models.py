@@ -1,6 +1,6 @@
+from django.conf import settings
 from django.db import models
 from events.models import Event
-from students.models import Student
 
 
 class PresentationQuerySet(models.QuerySet):
@@ -31,7 +31,7 @@ class Presentation(models.Model):
         verbose_name="мероприятие",
     )
     student = models.ForeignKey(
-        Student,
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="presentations",
         verbose_name="студент",
@@ -53,6 +53,9 @@ class Presentation(models.Model):
         ordering = ["id"]
         verbose_name = "выступление"
         verbose_name_plural = "выступления"
+        permissions = [
+            ("cancel_presentation", "может отменять любые выступления"),
+        ]
 
     @property
     def total_score(self):
@@ -79,4 +82,4 @@ class Presentation(models.Model):
         self.save()
 
     def __str__(self):
-        return f"{self.student.name} — «{self.title}»"
+        return f"{self.student.name or self.student.username} — «{self.title}»"

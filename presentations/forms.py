@@ -1,7 +1,6 @@
 from django import forms
 from events.models import Event
 from presentations.models import Presentation
-from students.models import Student
 
 
 class PresentationFilterForm(forms.Form):
@@ -9,7 +8,7 @@ class PresentationFilterForm(forms.Form):
         required=False,
         label="поиск",
         widget=forms.TextInput(
-            attrs={"class": "form-control form-control-sm", "placeholder": "тема или студент"}
+            attrs={"class": "form-control form-control-sm", "placeholder": "тема доклада"}
         ),
     )
     event = forms.ModelChoiceField(
@@ -17,13 +16,6 @@ class PresentationFilterForm(forms.Form):
         required=False,
         label="мероприятие",
         empty_label="все мероприятия",
-        widget=forms.Select(attrs={"class": "form-select form-select-sm"}),
-    )
-    student = forms.ModelChoiceField(
-        queryset=Student.objects.order_by("name"),
-        required=False,
-        label="студент",
-        empty_label="все студенты",
         widget=forms.Select(attrs={"class": "form-select form-select-sm"}),
     )
     status = forms.ChoiceField(
@@ -40,7 +32,6 @@ class PresentationFilterForm(forms.Form):
             ("title", "по названию темы"),
             ("duration", "по времени (возрастание)"),
             ("-duration", "по времени (убывание)"),
-            ("student", "по студенту"),
             ("event", "по мероприятию"),
         ],
         widget=forms.Select(attrs={"class": "form-select form-select-sm"}),
@@ -55,10 +46,9 @@ class PresentationFilterForm(forms.Form):
 class PresentationForm(forms.ModelForm):
     class Meta:
         model = Presentation
-        fields = ["event", "student", "title", "duration", "score_1", "score_2"]
+        fields = ["event", "title", "duration", "score_1", "score_2"]
         labels = {
             "event": "мероприятие",
-            "student": "студент",
             "title": "тема доклада",
             "duration": "время доклада (мин)",
             "score_1": "балл за доклад",
@@ -72,7 +62,6 @@ class PresentationForm(forms.ModelForm):
         }
         widgets = {
             "event": forms.Select(attrs={"class": "form-select"}),
-            "student": forms.Select(attrs={"class": "form-select"}),
             "title": forms.TextInput(
                 attrs={"class": "form-control", "placeholder": "введи тему доклада"}
             ),
@@ -102,17 +91,3 @@ class PresentationForm(forms.ModelForm):
         if score < 0 or score > 5:
             raise forms.ValidationError("балл за ответы должен быть от 0 до 5")
         return score
-
-    def clean(self):
-        cleaned_data = super().clean()
-        event = cleaned_data.get("event")
-        student = cleaned_data.get("student")
-        if event and student:
-            qs = Presentation.objects.active().filter(event=event, student=student)
-            if self.instance and self.instance.pk:
-                qs = qs.exclude(pk=self.instance.pk)
-            if qs.exists():
-                raise forms.ValidationError(
-                    "у этого студента уже есть активное выступление на выбранном мероприятии"
-                )
-        return cleaned_data

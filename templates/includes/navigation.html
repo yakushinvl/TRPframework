@@ -4,12 +4,31 @@
         <a class="navbar-brand" href="{% url 'homepage:index' %}">
             {{ site_name|default:"учёт выступлений" }}
         </a>
-        <div class="navbar-nav">
+        <div class="navbar-nav me-auto">
             <a class="nav-link" href="{% url 'homepage:index' %}">главная</a>
             <a class="nav-link" href="{% url 'presentations:list' %}">выступления</a>
             <a class="nav-link" href="{% url 'events:list' %}">мероприятия <span class="badge bg-secondary">{{ events_count }}</span></a>
             <a class="nav-link" href="{% url 'presentations:statistics' %}">статистика</a>
             <a class="nav-link" href="/admin/">админка</a>
+        </div>
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            {% if user.is_authenticated %}
+            <span class="nav-link text-light">
+                {{ user.name|default:user.username }}
+                {% if is_manager %}
+                <span class="badge bg-info text-dark ms-1">менеджер</span>
+                {% endif %}
+            </span>
+            <a class="nav-link" href="{% url 'students:profile' %}">мой профиль</a>
+            <a class="nav-link" href="{% url 'students:password_change' %}">сменить пароль</a>
+            <form method="post" action="{% url 'students:logout' %}" class="d-inline ms-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-light btn-sm">выйти</button>
+            </form>
+            {% else %}
+            <a class="nav-link" href="{% url 'students:login' %}">войти</a>
+            <a class="nav-link" href="{% url 'students:register' %}">регистрация</a>
+            {% endif %}
         </div>
     </div>
 </nav>

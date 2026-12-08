@@ -32,21 +32,25 @@ def test_filter_form_valid_and_invalid():
     form_bad = PresentationFilterForm({"event": "abc", "status": "wrong", "sort": "hack"})
     assert not form_bad.is_valid()
 
+    u1 = Student.objects.get(username="user1")
     client = Client()
+    client.force_login(u1)
     resp = client.get("/presentations/?event=abc&status=wrong")
     assert resp.status_code == 200
 
 
 def test_presentation_form_validation():
     ev, _ = Event.objects.get_or_create(name="Форма Тест Ивент", defaults={"max_duration": 15})
-    st, _ = Student.objects.get_or_create(name="Форма Тест Студент", defaults={"group": "тест-01"})
+    st, _ = Student.objects.get_or_create(
+        username="form_test_student",
+        defaults={"name": "Форма Тест Студент", "group": "тест-01"},
+    )
 
     Presentation.objects.filter(event=ev, student=st).delete()
 
     # Некорректное время и балл
     bad_form = PresentationForm({
         "event": ev.pk,
-        "student": st.pk,
         "title": "Плохой доклад",
         "duration": 0,
         "score_1": 6.0,
@@ -56,34 +60,37 @@ def test_presentation_form_validation():
     assert "duration" in bad_form.errors
     assert "score_1" in bad_form.errors
 
-    # Успешное создание через представление
+    # Успешное создание через представление под авторизованным пользователем
     client = Client()
+    client.force_login(st)
     resp = client.post("/presentations/create/", {
         "event": ev.pk,
-        "student": st.pk,
         "title": "Первый активный доклад",
         "duration": 10,
         "score_1": 4.5,
         "score_2": 4.5,
     })
     assert resp.status_code == 302
+    assert Presentation.objects.active().filter(event=ev, student=st).exists()
 
     # Попытка создать второй активный доклад для того же студента и мероприятия
-    dup_form = PresentationForm({
+    resp_dup = client.post("/presentations/create/", {
         "event": ev.pk,
-        "student": st.pk,
         "title": "Дублирующий доклад",
         "duration": 8,
         "score_1": 4.0,
         "score_2": 4.0,
     })
-    assert not dup_form.is_valid()
-    assert dup_form.non_field_errors()
+    assert resp_dup.status_code == 200
+    assert Presentation.objects.active().filter(event=ev, student=st).count() == 1
 
 
 def test_presentation_update_and_cancel():
     ev, _ = Event.objects.get_or_create(name="Тест Редактирования", defaults={"max_duration": 12})
-    st, _ = Student.objects.get_or_create(name="Студент Редактирования", defaults={"group": "тест-02"})
+    st, _ = Student.objects.get_or_create(
+        username="edit_test_student",
+        defaults={"name": "Студент Редактирования", "group": "тест-02"},
+    )
 
     Presentation.objects.filter(event=ev, student=st).delete()
 
@@ -97,13 +104,12 @@ def test_presentation_update_and_cancel():
     )
 
     client = Client()
-    # GET edit
+    client.force_login(st)
     assert client.get(f"/presentations/{p.pk}/edit/").status_code == 200
 
     # POST edit (не должен конфликтовать сам с собой)
     resp = client.post(f"/presentations/{p.pk}/edit/", {
         "event": ev.pk,
-        "student": st.pk,
         "title": "Доклад после правки",
         "duration": 11,
         "score_1": 4.5,
@@ -126,15 +132,14 @@ def test_presentation_update_and_cancel():
     assert client.get(f"/presentations/{p.pk}/edit/").status_code == 404
 
     # После отмены можно снова создать активное выступление на то же мероприятие
-    new_form = PresentationForm({
+    resp_new = client.post("/presentations/create/", {
         "event": ev.pk,
-        "student": st.pk,
         "title": "Новый после отмены",
         "duration": 10,
         "score_1": 4.0,
         "score_2": 4.0,
     })
-    assert new_form.is_valid()
+    assert resp_new.status_code == 302
 
 
 def test_event_form_with_image():
@@ -150,7 +155,6 @@ def test_event_form_with_image():
     ev = form.save()
     assert ev.image
     assert client.get(ev.get_absolute_url()).status_code == 200
-    # Удалим тестовый файл изображения, чтобы не засорять media/
     if ev.image and os.path.exists(ev.image.path):
         os.remove(ev.image.path)
     ev.delete()

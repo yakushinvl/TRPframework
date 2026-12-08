@@ -8,6 +8,7 @@ urlpatterns = [
     path("", include("homepage.urls")),
     path("events/", include("events.urls")),
     path("presentations/", include("presentations.urls")),
+    path("students/", include("students.urls")),
 ]
 
 if settings.DEBUG:

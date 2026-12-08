@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mt-4">
+    <h2>регистрация завершена</h2>
+    <p>учётная запись создана, теперь ты можешь войти в систему</p>
+    <a href="{% url 'students:login' %}" class="btn btn-primary">перейти ко входу</a>
+</div>
+{% endblock %}

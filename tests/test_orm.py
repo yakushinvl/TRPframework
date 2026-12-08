@@ -16,7 +16,10 @@ from students.models import Student
 
 def test_models_creation():
     event, _ = Event.objects.get_or_create(name="Тестовое мероприятие", defaults={"max_duration": 12})
-    student, _ = Student.objects.get_or_create(name="Тестовый Студент", defaults={"group": "ЭФБО-16-24"})
+    student, _ = Student.objects.get_or_create(
+        username="test_student_1",
+        defaults={"name": "Тестовый Студент", "group": "ЭФБО-16-24"},
+    )
     presentation, _ = Presentation.objects.get_or_create(
         event=event,
         student=student,
@@ -36,7 +39,10 @@ def test_models_creation():
 
 def test_orm_relationships_and_reverse():
     event, _ = Event.objects.get_or_create(name="Хакатон", defaults={"max_duration": 10})
-    student, _ = Student.objects.get_or_create(name="Иванов И.", defaults={"group": "ЭФБО-16-24"})
+    student, _ = Student.objects.get_or_create(
+        username="ivanov_i",
+        defaults={"name": "Иванов И.", "group": "ЭФБО-16-24"},
+    )
     p1, _ = Presentation.objects.get_or_create(
         event=event,
         student=student,
@@ -57,7 +63,10 @@ def test_orm_relationships_and_reverse():
 
 def test_orm_filter_exclude_search_sorting():
     event, _ = Event.objects.get_or_create(name="Секция 1", defaults={"max_duration": 10})
-    student, _ = Student.objects.get_or_create(name="Сидоров С.", defaults={"group": "ЭФБО-16-24"})
+    student, _ = Student.objects.get_or_create(
+        username="sidorov_s",
+        defaults={"name": "Сидоров С.", "group": "ЭФБО-16-24"},
+    )
     Presentation.objects.get_or_create(
         event=event,
         student=student,
@@ -71,23 +80,18 @@ def test_orm_filter_exclude_search_sorting():
         defaults={"duration": 12, "score_1": 4.0, "score_2": 4.0},
     )
 
-    # filter
     short = Presentation.objects.filter(duration__lte=10)
     assert short.exists()
 
-    # filter by related field
     by_group = Presentation.objects.filter(student__group="ЭФБО-16-24")
     assert by_group.exists()
 
-    # exclude
     excluded = Presentation.objects.exclude(duration__gt=10)
     assert excluded.exists()
 
-    # search
     search_res = Presentation.objects.filter(Q(title__contains="Алгоритм"))
     assert search_res.exists()
 
-    # sorting
     sorted_res = Presentation.objects.order_by("-duration")
     assert sorted_res.first().duration >= 12
 
@@ -123,14 +127,18 @@ def test_views_endpoints():
     assert client.get("/events/").status_code == 200
     assert client.get("/events/1/").status_code == 200
     assert client.get("/events/9999/").status_code == 404
+    assert client.get("/presentations/statistics/").status_code == 200
+
+    u1 = Student.objects.get(username="user1")
+    p1 = Presentation.objects.filter(student=u1).first()
+    client.force_login(u1)
     assert client.get("/presentations/").status_code == 200
     assert client.get("/presentations/?event=1").status_code == 200
-    assert client.get("/presentations/?q=веб").status_code == 200
+    assert client.get("/presentations/?q=тема").status_code == 200
     assert client.get("/presentations/?sort=duration").status_code == 200
     assert client.get("/presentations/?regulation=1").status_code == 200
-    assert client.get("/presentations/1/").status_code == 200
+    assert client.get(f"/presentations/{p1.pk}/").status_code == 200
     assert client.get("/presentations/9999/").status_code == 404
-    assert client.get("/presentations/statistics/").status_code == 200
 
 
 def test_slug_and_generated_field():
@@ -150,7 +158,10 @@ def test_slug_and_generated_field():
 
 def test_presentation_statuses_and_manager():
     event, _ = Event.objects.get_or_create(name="Тест Статусов", defaults={"max_duration": 15})
-    student, _ = Student.objects.get_or_create(name="Тест Студент", defaults={"group": "ЭФБО-16-24"})
+    student, _ = Student.objects.get_or_create(
+        username="status_test_student",
+        defaults={"name": "Тест Студент", "group": "ЭФБО-16-24"},
+    )
 
     p_active, _ = Presentation.objects.get_or_create(
         event=event,
@@ -183,7 +194,7 @@ def test_admin_panel():
     User = get_user_model()
     admin_user, _ = User.objects.get_or_create(
         username="admin",
-        defaults={"is_superuser": True, "is_staff": True},
+        defaults={"is_superuser": True, "is_staff": True, "name": "администратор"},
     )
     admin_user.set_password("admin")
     admin_user.is_superuser = True

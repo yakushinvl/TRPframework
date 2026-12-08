@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-4">
+        <h2 class="text-center mb-4">вход в систему</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                неверное имя пользователя или пароль, проверь введённые данные
+            </div>
+            {% endif %}
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="mb-3">
+                <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+                {{ form.password }}
+                {% for error in form.password.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-primary w-100">войти</button>
+        </form>
+        <div class="mt-3 text-center">
+            <a href="{% url 'students:password_reset' %}">забыли пароль?</a>
+        </div>
+        <div class="text-center mt-2">
+            <p class="mb-0">ещё нет учётной записи? <a href="{% url 'students:register' %}">зарегистрироваться</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

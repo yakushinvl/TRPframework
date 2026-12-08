@@ -7,6 +7,7 @@ django.setup()
 from django.test import Client
 from events.models import Event
 from presentations.models import Presentation
+from students.models import Student
 
 
 def test_homepage_template_view():
@@ -17,7 +18,9 @@ def test_homepage_template_view():
 
 
 def test_presentation_list_view_pagination_and_mixin():
+    u1 = Student.objects.get(username="user1")
     client = Client()
+    client.force_login(u1)
     resp = client.get("/presentations/")
     assert resp.status_code == 200
     html = resp.content.decode("utf-8")
@@ -28,10 +31,12 @@ def test_presentation_list_view_pagination_and_mixin():
 
 
 def test_presentation_detail_and_forms_titles():
-    p = Presentation.objects.active().first()
+    u1 = Student.objects.get(username="user1")
+    p = Presentation.objects.active().filter(student=u1).first()
     assert p is not None
 
     client = Client()
+    client.force_login(u1)
     resp_detail = client.get(f"/presentations/{p.pk}/")
     assert resp_detail.status_code == 200
     assert f"выступление №{p.pk} – учёт выступлений" in resp_detail.content.decode("utf-8")

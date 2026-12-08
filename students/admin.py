@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 from presentations.models import Presentation
 from students.models import Student
 
@@ -11,15 +12,30 @@ class PresentationInline(admin.TabularInline):
 
 
 @admin.register(Student)
-class StudentAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "group", "presentations_count")
-    list_display_links = ("name",)
-    search_fields = ("name", "group")
-    list_filter = ("group",)
-    ordering = ("name",)
+class CustomStudentAdmin(UserAdmin):
+    list_display = (
+        "id",
+        "username",
+        "name",
+        "group",
+        "email",
+        "is_staff",
+        "is_active",
+        "presentations_count",
+    )
+    list_display_links = ("id", "name", "username")
+    search_fields = ("username", "name", "group", "email")
+    list_filter = ("group", "is_staff", "is_active")
+    ordering = ("name", "username")
     list_per_page = 20
-    readonly_fields = ("id",)
-    inlines = [PresentationInline]
+    inlines = (PresentationInline,)
+
+    fieldsets = UserAdmin.fieldsets + (
+        ("дополнительная информация", {"fields": ("name", "group")}),
+    )
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("дополнительная информация", {"fields": ("name", "group", "email")}),
+    )
 
     @admin.display(description="выступлений")
     def presentations_count(self, obj):

@@ -22,21 +22,14 @@
             <div class="text-danger small">{{ err }}</div>
             {% endfor %}
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <label for="{{ form.event.id_for_label }}" class="form-label small text-muted">{{ form.event.label }}</label>
             {{ form.event }}
             {% for err in form.event.errors %}
             <div class="text-danger small">{{ err }}</div>
             {% endfor %}
         </div>
-        <div class="col-md-2">
-            <label for="{{ form.student.id_for_label }}" class="form-label small text-muted">{{ form.student.label }}</label>
-            {{ form.student }}
-            {% for err in form.student.errors %}
-            <div class="text-danger small">{{ err }}</div>
-            {% endfor %}
-        </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <label for="{{ form.status.id_for_label }}" class="form-label small text-muted">{{ form.status.label }}</label>
             {{ form.status }}
             {% for err in form.status.errors %}
@@ -80,7 +73,7 @@
             <span class="badge {% if 'место' in p.result %}bg-primary{% else %}bg-secondary{% endif %}">
                 {{ p.result }} ({{ p.total_score }} б)
             </span>
-            {% if p.status == 'active' %}
+            {% if p.status == 'active' and p.student_id == user.id %}
             <a href="{% url 'presentations:update' p.id %}" class="btn btn-sm btn-outline-warning ms-2">редактировать</a>
             <form method="post" action="{% url 'presentations:cancel' p.id %}" class="d-inline">
                 {% csrf_token %}
