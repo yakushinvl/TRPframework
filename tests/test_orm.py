@@ -8,10 +8,13 @@ from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Max, Min, Q
 from django.test import Client, RequestFactory
+import pytest
 from events.context_processors import events_context
 from events.models import Event
 from presentations.models import Presentation
 from students.models import Student
+
+pytestmark = pytest.mark.django_db
 
 
 def test_models_creation():

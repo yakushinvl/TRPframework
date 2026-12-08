@@ -8,11 +8,14 @@ django.setup()
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from PIL import Image
+import pytest
 from events.forms import EventForm
 from events.models import Event
 from presentations.forms import PresentationFilterForm, PresentationForm
 from presentations.models import Presentation
 from students.models import Student
+
+pytestmark = pytest.mark.django_db
 
 
 def _make_test_image():

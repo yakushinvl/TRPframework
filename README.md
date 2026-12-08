@@ -17,6 +17,7 @@
 - страница статистики мероприятий и докладов (агрегация и аннотирование)
 - административная панель django с CustomStudentAdmin, поиском, фильтрацией, inline-формами и действиями
 - отладка sql-запросов через django debug toolbar
+- автоматизированные тесты на базе `pytest` и `pytest-django` (82 теста: модели, менеджеры, формы, маршруты, представления и права доступа)
 
 ## структура проекта
 - manage.py — запуск проекта
@@ -45,4 +46,7 @@ python manage.py runserver
 ## тесты
 ```bash
 pytest -v
+pytest events/tests/ presentations/tests/ students/tests/ homepage/tests/ -v
 ```
+
+основные фикстуры вынесены в `conftest.py`, а конфигурация `pytest-django` задана в `pytest.ini`.

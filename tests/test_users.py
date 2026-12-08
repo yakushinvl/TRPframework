@@ -5,10 +5,13 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tracker.settings")
 django.setup()
 
 from django.test import Client, RequestFactory
+import pytest
 from presentations.models import Presentation
 from students.context_processors import navigation_context
 from students.forms import CustomStudentCreationForm
 from students.models import Student
+
+pytestmark = pytest.mark.django_db
 
 
 def test_registration_validation_and_done_page():

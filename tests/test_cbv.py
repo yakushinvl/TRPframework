@@ -5,9 +5,12 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tracker.settings")
 django.setup()
 
 from django.test import Client
+import pytest
 from events.models import Event
 from presentations.models import Presentation
 from students.models import Student
+
+pytestmark = pytest.mark.django_db
 
 
 def test_homepage_template_view():
