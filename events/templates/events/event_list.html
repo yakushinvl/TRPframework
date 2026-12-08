@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}мероприятия – учёт выступлений{% endblock %}
-
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-2">
     <div>
-        <h2>список мероприятий</h2>
+        <h2>{{ title }}</h2>
         <p class="text-muted mb-0">всего мероприятий: {{ events|length }}</p>
     </div>
     <a href="{% url 'events:create' %}" class="btn btn-primary">добавить мероприятие</a>

@@ -1,13 +1,5 @@
 {% extends "base.html" %}
 
-{% block title %}
-{% if p %}
-выступление: {{ p.title }} – учёт выступлений
-{% else %}
-выступление не найдено – учёт выступлений
-{% endif %}
-{% endblock %}
-
 {% block content %}
 {% if p %}
 <div class="card shadow-sm mt-3 custom-card">

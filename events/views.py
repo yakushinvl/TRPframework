@@ -1,41 +1,59 @@
-from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from events.forms import EventForm
 from events.models import Event
+from tracker.utils import DataMixin
 
 
-def event_list(request):
-    events = Event.objects.order_by("name")
-    return render(request, "events/event_list.html", {"events": events})
+class EventListView(DataMixin, ListView):
+    model = Event
+    template_name = "events/event_list.html"
+    context_object_name = "events"
+    ordering = ["name"]
+    paginate_by = None
+    title_page = "мероприятия"
 
 
-def event_detail(request, event_id):
-    event = get_object_or_404(Event, pk=event_id)
-    return render(request, "events/event_detail.html", {"event": event})
+class EventDetailView(DataMixin, DetailView):
+    model = Event
+    template_name = "events/event_detail.html"
+    context_object_name = "event"
+    pk_url_kwarg = "event_id"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return self.get_mixin_context(
+            context,
+            title=f"мероприятие: {self.object.name}",
+        )
 
 
-def event_detail_by_slug(request, slug):
-    event = get_object_or_404(Event, slug=slug)
-    return render(request, "events/event_detail.html", {"event": event})
+class EventSlugDetailView(DataMixin, DetailView):
+    model = Event
+    template_name = "events/event_detail.html"
+    context_object_name = "event"
+    slug_field = "slug"
+    slug_url_kwarg = "slug"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return self.get_mixin_context(
+            context,
+            title=f"мероприятие: {self.object.name}",
+        )
 
 
-def event_create(request):
-    if request.method == "POST":
-        form = EventForm(request.POST, request.FILES)
-        if form.is_valid():
-            event = form.save()
-            return redirect(event.get_absolute_url())
-    else:
-        form = EventForm(initial={"max_duration": 10})
-    return render(request, "events/event_form.html", {"form": form})
+class EventCreateView(DataMixin, CreateView):
+    model = Event
+    form_class = EventForm
+    template_name = "events/event_form.html"
+    title_page = "добавление мероприятия"
+    initial = {"max_duration": 10}
 
 
-def event_update(request, event_id):
-    event = get_object_or_404(Event, pk=event_id)
-    if request.method == "POST":
-        form = EventForm(request.POST, request.FILES, instance=event)
-        if form.is_valid():
-            event = form.save()
-            return redirect(event.get_absolute_url())
-    else:
-        form = EventForm(instance=event)
-    return render(request, "events/event_form.html", {"form": form, "event": event})
+class EventUpdateView(DataMixin, UpdateView):
+    model = Event
+    form_class = EventForm
+    template_name = "events/event_form.html"
+    context_object_name = "event"
+    pk_url_kwarg = "event_id"
+    title_page = "редактирование мероприятия"
